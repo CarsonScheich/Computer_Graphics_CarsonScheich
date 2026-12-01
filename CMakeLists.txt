@@ -107,6 +107,10 @@ add_executable(raytracer
 add_executable(jsonTest 
     renderlib/mainJSON.cc)
 
+add_executable(OpenGLComp
+    renderlib/OpenGL_comp.cc
+)
+
 find_package(OpenMP REQUIRED)
 
 target_link_libraries(jsonTest PRIVATE
@@ -116,6 +120,15 @@ target_link_libraries(jsonTest PRIVATE
     Shader_Light
     Cameras
 )
+
+target_link_libraries(OpenGLComp PRIVATE
+    JSON
+    renderlib
+    Shapes
+    Shader_Light
+    Cameras
+)
+
 find_package(nlohmann_json CONFIG REQUIRED)
 target_link_libraries(JSON PUBLIC
     nlohmann_json::nlohmann_json

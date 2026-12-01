@@ -23,11 +23,12 @@ int CheckGLErrors(const char *s)
 }
 
 struct OpenGLCamera {
-    glm::vec3 position{0.0f, 0.0f, 10.0f};
-    glm::vec3 forward{0.0f, 0.0f, -1.0f};
+    glm::vec3 position{3.0f, 2.5f, 6.0f};
+    glm::vec3 forward = glm::normalize(
+    glm::vec3(-3.0f, -1.7f, -7.0f));
     glm::vec3 up{0.0f, 1.0f, 0.0f};
 
-    float fov = 60.0f;
+    float fov = 53.1301f;
     float nearPlane = 0.1f;
     float farPlane = 100.0f;
 
@@ -103,7 +104,7 @@ int main(void)
 
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
-    glClearColor(0.15, 0.15, 0.15, 1.0);
+    glClearColor(0.2f, 0.25f, 0.3f, 1.0f);
 
     int fb_width, fb_height;
 
@@ -124,18 +125,47 @@ int main(void)
 
     glGenBuffers(1, m_triangleVBO);
     glBindBuffer(GL_ARRAY_BUFFER, m_triangleVBO[0]);
-    Sphere sphere(
-        point3(0, 0, 0), 
-        2.0,             
-        color(0.2, 0.6, 1.0),
-        nullptr
-    );
+    // Each object occupies a range of the shared VBO.
+    struct DrawObject {
+        GLint first;
+        GLsizei count;
+        glm::vec3 diffuse;
+        bool blinnPhong;
+    };
+    std::vector<DrawObject> drawObjects;
+    std::vector<float> host_VertexBuffer;
 
-    std::vector<float> host_VertexBuffer =
-        sphere.getOpenGLVertices();
+    auto addObject = [&](const Shape& shape, glm::vec3 diffuse,
+                         bool blinnPhong = false) {
+        auto vertices = shape.getOpenGLVertices(3);
+        drawObjects.push_back({
+            static_cast<GLint>(host_VertexBuffer.size() / 6),
+            static_cast<GLsizei>(vertices.size() / 6),
+            diffuse, blinnPhong
+        });
+        host_VertexBuffer.insert(host_VertexBuffer.end(),
+                                 vertices.begin(), vertices.end());
+    };
 
-    GLsizei vertexCount =
-        static_cast<GLsizei>(host_VertexBuffer.size() / 6);
+    Sphere bigSphere(point3(0, 1, -1), 1.0,
+                     color(0.85, 0.15, 0.15), nullptr);
+    Sphere smallSphere(point3(1.2, 0.4, 1), 0.4,
+                       color(0.95, 0.85, 0.2), nullptr);
+    Triangle ground1(point3(-4, 0, 3), point3(4, 0, 3),
+                     point3(4, 0, -5), color(0.6, 0.6, 0.6), nullptr);
+    Triangle ground2(point3(-4, 0, 3), point3(4, 0, -5),
+                     point3(-4, 0, -5), color(0.6, 0.6, 0.6), nullptr);
+    Triangle triThroughSphere(point3(-2.6, 0, -1), point3(-0.2, 0, -1),
+                              point3(-1.4, 2.5, -1), color(0.2, 0.35, 0.9), nullptr);
+    Triangle triStanding(point3(1.4, 0, 0.5), point3(2.8, 0, -0.5),
+                         point3(2.4, 1.8, 0), color(0.25, 0.8, 0.3), nullptr);
+
+    addObject(bigSphere, glm::vec3(0.85f, 0.15f, 0.15f), true);
+    addObject(smallSphere, glm::vec3(0.95f, 0.85f, 0.2f));
+    addObject(ground1, glm::vec3(0.6f));
+    addObject(ground2, glm::vec3(0.6f));
+    addObject(triThroughSphere, glm::vec3(0.2f, 0.35f, 0.9f));
+    addObject(triStanding, glm::vec3(0.25f, 0.8f, 0.3f));
 
     int numBytes = host_VertexBuffer.size() * sizeof(float);
 
@@ -194,7 +224,7 @@ glVertexAttribPointer(
 sivelab::GLSLObject shader;
 
 shader.addShader(
-    "vertexShader_PrepForFragment.glsl",
+    "./OpenGL/vertexShader_PrepForFragment.glsl",
     sivelab::GLSLObject::VERTEX_SHADER
 );
 
@@ -209,12 +239,18 @@ shader.createProgram();
     GLuint projMatrixID = shader.createUniform("projMatrix");
     GLuint viewMatrixID = shader.createUniform("viewMatrix");
     GLuint modelMatrixID = shader.createUniform("modelMatrix");
-    GLint lightPosID = shader.createUniform("lightPos");
+    GLint lightPosID1 = shader.createUniform("lightPos1");
+    GLint lightPosID2 = shader.createUniform("lightPos2");
+    GLint lightIntensityID1 = shader.createUniform("lightIntensity1");
+    GLint lightIntensityID2 = shader.createUniform("lightIntensity2");
     GLint cameraPosID = shader.createUniform("cameraPos");
     GLint useBlinnPhongID = shader.createUniform("useBlinnPhong");
 
-    bool useBlinnPhong = false;
-    bool previousPkeyDown = false;
+    GLint diffuseColorID = shader.createUniform("diffuseColor");
+    GLint specularColorID = shader.createUniform("specularColor");
+    GLint shininessID = shader.createUniform("shininess");
+
+
 
     glm::vec3 objectPosition(0.0f);
 
@@ -225,7 +261,7 @@ shader.createProgram();
         endFrameTime = glfwGetTime();
         timeDiff = endFrameTime - startFrameTime;
         startFrameTime = glfwGetTime();
-        
+
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -270,7 +306,7 @@ shader.createProgram();
         // Scale triangle
         M_model = glm::scale(
             M_model,
-            glm::vec3(0.75f)
+            glm::vec3(1.0f)
         );
         //RENDER
         shader.activate();
@@ -299,7 +335,11 @@ shader.createProgram();
         );
 
         // Light position
-        glUniform3f(lightPosID, 0.0f, -0.75f, 5.0f);
+        glUniform3f(lightPosID1, 5.0f, 8.0f, 6.0f);
+        glUniform3f(lightPosID2, -6.0f,5.0f,2.0f);
+
+        glUniform3f(lightIntensityID1, 1.0f, 1.0f, 1.0f);
+        glUniform3f(lightIntensityID2, 0.4f, 0.4f, 0.4f);
 
         // Camera position
         glUniform3fv(
@@ -308,11 +348,14 @@ shader.createProgram();
         glm::value_ptr(camera.position)
         );
 
-        // Which shading model to use
-        glUniform1i(useBlinnPhongID, useBlinnPhong ? 1 : 0);
-
         glBindVertexArray(m_VAO);
-        glDrawArrays(GL_TRIANGLES, 0, vertexCount);
+        for (const auto& object : drawObjects) {
+            glUniform3fv(diffuseColorID, 1, glm::value_ptr(object.diffuse));
+            glUniform3f(specularColorID, 1.0f, 1.0f, 1.0f);
+            glUniform1f(shininessID, 32.0f);
+            glUniform1i(useBlinnPhongID, object.blinnPhong ? 1 : 0);
+            glDrawArrays(GL_TRIANGLES, object.first, object.count);
+        }
         glBindVertexArray(0);
 
         shader.deactivate();
@@ -323,17 +366,6 @@ shader.createProgram();
 
         // Poll for events
         glfwPollEvents();
-
-        bool pKeyDown = glfwGetKey(window, GLFW_KEY_P) == GLFW_PRESS;
-
-        if (pKeyDown && !previousPkeyDown) {
-        useBlinnPhong = !useBlinnPhong;
-        std::cout << (useBlinnPhong ? "Blinn-Phong" : "Lambertian")
-              << " shading" << std::endl;
-        }
-
-        previousPkeyDown = pKeyDown;
-
 
         // Camera movement
         float moveRatePerFrame = 0.05f;

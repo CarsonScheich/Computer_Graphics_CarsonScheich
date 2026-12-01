@@ -5,7 +5,6 @@
 int main(int argc, char* argv[]) {
 
     // Image
-
     auto aspect_ratio = 1.0;
     int image_width = 1000;
     // Calculate the image height, and ensure that it's at least 1.

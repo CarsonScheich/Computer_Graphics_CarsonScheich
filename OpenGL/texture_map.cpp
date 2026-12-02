@@ -17,7 +17,7 @@
 int main() {
    try {
         GLWindow window(800, 600, "Amber puzzle box");
-        Texture2D boxTexture("textureMap.png");
+        Texture2D boxTexture("marioblock-c.png");
 
         OpenGLCamera camera;
         camera.position = {3.0f, 2.5f, 5.0f};
@@ -47,36 +47,44 @@ int main() {
         const float nz = boxVertices[i + 5];
 
         // The unit box goes from -1 to 1. Map height to [0, 1].
-        const float height = (y + 1.0f) * 0.5f;
-        float u;
-        float v;
+    const float height = (y + 1.0f) * 0.5f;
+    float faceU = (x + 1.0f) * 0.5f;
+    float faceV = height;
 
-        if (nz > 0.5f) {
-            // Front (+Z): lower-left quadrant.
-            u = (x + 1.0f) * 0.25f;
-            v = height * 0.5f;
-        } else if (nx > 0.5f) {
-            // Right (+X): upper-right quadrant. Rightward goes toward -Z.
-            u = 0.5f + (1.0f - z) * 0.25f;
-            v = 0.5f + height * 0.5f;
-        } else if (ny > 0.5f || ny < -0.5f) {
-            // Top and bottom: map X and Z across the full image.
-            u = (x + 1.0f) * 0.5f;
-            v = (1.0f - z) * 0.5f;
-        } else {
-          // Back and left: map across the full image.
-            u = (nz < -0.5f ? 1.0f - x : z + 1.0f) * 0.5f;
-            v = height;
-        }
+    // Atlas rows are counted from the top of the PNG.
+    // The center tile holds the front (+Z) face.
+    int column = 1;
+    int row = 1;
 
-        vertices.insert(vertices.end(), {x, y, z, nx, ny, nz, u, v});
+    if (nx > 0.5f) {              // Right (+X)
+        column = 2;
+        faceU = (1.0f - z) * 0.5f;
+    } else if (nx < -0.5f) {       // Left (-X)
+        column = 0;
+        faceU = (z + 1.0f) * 0.5f;
+    } else if (ny > 0.5f) {        // Top (+Y)
+        row = 0;
+        faceV = (1.0f - z) * 0.5f;
+    } else if (ny < -0.5f) {       // Bottom (-Y)
+        row = 2;
+        faceV = (z + 1.0f) * 0.5f;
+    } else if (nz < -0.5f) {       // Back (-Z)
+        row = 3;
+       
+        faceV = 1.0f - height;
+    }
+
+        const float u = (column * 200.0f + 0.5f + faceU * 199.0f) / 600.0f;
+        const float v = 1.0f - (row * 200.0f + 0.5f + (1.0f - faceV) * 199.0f) / 800.0f;
+
+    vertices.insert(vertices.end(), {x, y, z, nx, ny, nz, u, v});
     }
 
     const auto vertexCount = static_cast<GLsizei>(vertices.size() / floatsPerVertex);
 
         sivelab::GLSLObject shader;
         shader.addShader("puzzle.vert", sivelab::GLSLObject::VERTEX_SHADER);
-        shader.addShader("puzzle.frag", sivelab::GLSLObject::FRAGMENT_SHADER);
+        shader.addShader("texturemapping.frag", sivelab::GLSLObject::FRAGMENT_SHADER);
         shader.createProgram();
 
         const GLint mvpLocation = shader.createUniform("mvp");

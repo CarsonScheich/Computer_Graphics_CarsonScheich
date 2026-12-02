@@ -224,7 +224,7 @@ glVertexAttribPointer(
 sivelab::GLSLObject shader;
 
 shader.addShader(
-    "./OpenGL/vertexShader_PrepForFragment.glsl",
+    "vertexShader_PrepForFragment.glsl",
     sivelab::GLSLObject::VERTEX_SHADER
 );
 

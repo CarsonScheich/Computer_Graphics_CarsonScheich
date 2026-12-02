@@ -35,8 +35,8 @@ int main()
             static_cast<GLsizei>(vertices.size() / floatsPerVertex);
 
         sivelab::GLSLObject shader;
-        shader.addShader("OpenGL/puzzle.vert", sivelab::GLSLObject::VERTEX_SHADER);
-        shader.addShader("OpenGL/puzzle.frag", sivelab::GLSLObject::FRAGMENT_SHADER);
+        shader.addShader("puzzle.vert", sivelab::GLSLObject::VERTEX_SHADER);
+        shader.addShader("puzzle.frag", sivelab::GLSLObject::FRAGMENT_SHADER);
         shader.createProgram();
 
         const GLint mvpLocation = shader.createUniform("mvp");

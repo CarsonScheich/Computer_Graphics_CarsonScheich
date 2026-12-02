@@ -37,11 +37,19 @@ for reading in a JSON right now we have another main that can be run
  BVH can be used for by doing. scene.buildBVH();
  Commenting this out will still allow the program to run
 
+ This next part will go over the OpenGL Render. This is a cool way to program a scene because we can use flat
+ textured objects, it will load in only tiangles. This simple math lets it run real time. This is what a video
+ game would run in. This will cause a lot of light differences. Some being no shadows, you can add these although
+ it only passes once and each thing only has local variables it knows about nothing else in the scene. 
+
 
  For OpenGL we we that that in file /OpenGL/glfwExample 
  so to run this we can be in buildVCPkg and run
  ```
- ./OpenGL/glfwExample 
+ ./OpenGL
+ /glfwExample 
+ /textmap
+ /world
  ```
  Then when this opens, you can press:
 P key to go inbetween blinnphong and lambertian

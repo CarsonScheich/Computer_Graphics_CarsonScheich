@@ -26,3 +26,5 @@ target_link_libraries(textmap PRIVATE opengl_common renderlib)
 add_executable(world world.cpp textureLoader.cpp)
 target_link_libraries(world PRIVATE opengl_common renderlib)
 
+add_executable(MarioCastle MarioCastle.cpp textureLoader.cpp)
+target_link_libraries(MarioCastle PRIVATE opengl_common renderlib)

@@ -50,11 +50,14 @@ for reading in a JSON right now we have another main that can be run
  /glfwExample 
  /textmap
  /world
+ /MarioCastle
  ```
  Then when this opens, you can press:
 P key to go inbetween blinnphong and lambertian
  A and D move the object left or right
  W and S move the camers forward or backward
+
+ in Mario the w a s d moves the camera and the arrow keys look around
 
 
 Your executables will then be in the build folder. They may be in sub-folders depending on the environment.

@@ -1,5 +1,9 @@
 #include "PerspectiveCamera.h"
 
+#include "../randomOffset.h"
+#include <cmath>
+#include <numbers>
+
 
 ray Perspective::generateRay(double i, double j) {
         vec3 forward = viewDirection / viewDirection.length();
@@ -32,11 +36,24 @@ ray Perspective::generateRay(double i, double j) {
          + (i * pixel_delta_u)
          + (j * pixel_delta_v);
 
-        vec3 ray_direction = pixel_center - origin;
-        
+        const vec3 pinholeDirection = pixel_center - origin;
 
-        ray r = ray(origin, ray_direction);
-        return r;
+        if (fNumber <= 0.0 || focusDistance <= 0.0) {
+            return ray(origin, pinholeDirection);
+    }
+
+        const point3 focusPoint =
+            origin + (focusDistance / focalLength) * pinholeDirection;
+
+        const double apertureRadius = focalLength / (2.0 * fNumber);
+        const double angle = 2.0 * std::numbers::pi * randomOffset();
+        const double radius = apertureRadius * std::sqrt(randomOffset());
+
+        const point3 lensPoint = origin
+            + (radius * std::cos(angle)) * right
+            + (radius * std::sin(angle)) * down;
+
+        return ray(lensPoint, focusPoint - lensPoint);
     }
 
     point3 Perspective::getposition() {

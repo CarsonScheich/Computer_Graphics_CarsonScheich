@@ -89,7 +89,7 @@ Sphere earth(point3(0, 0, 0), 1.0, color(1, 1, 1),
 
         sivelab::GLSLObject shader;
         shader.addShader("puzzle.vert", sivelab::GLSLObject::VERTEX_SHADER);
-        shader.addShader("puzzle.frag", sivelab::GLSLObject::FRAGMENT_SHADER);
+        shader.addShader("world.frag", sivelab::GLSLObject::FRAGMENT_SHADER);
         shader.createProgram();
 
         const GLint mvpLocation = shader.createUniform("mvp");

@@ -75,11 +75,15 @@ class Triangle : public Shape {
             return false;
          }
          
+         //Sending all information to the hit rec
          rec.normal = unit_vector(cross(beta - alpha, gamma - alpha));
          rec.hit_color = Triangle_color;
          rec.p = r.at(t);
          rec.t = t;
          rec.shader = shader;
+        //needed for any bariacentric math look up
+        rec.u = beta_val + gamma_val;
+        rec.v = gamma_val;
          return true;
 
     }

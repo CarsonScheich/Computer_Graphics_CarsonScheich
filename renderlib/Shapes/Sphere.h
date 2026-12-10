@@ -9,6 +9,9 @@
 #include "../AABB.h"
 #include "../BVH.h"
 
+#include <algorithm>
+#include <cmath>
+#include <numbers>
 #include <array>
 #include <vector>
 
@@ -58,6 +61,15 @@ class Sphere : public Shape {
     rec.normal = (rec.p - center) / radius;
     rec.hit_color = Sphere_color;
     rec.shader = shader;
+    //For texture mapping
+    constexpr double pi = std::numbers::pi;
+
+    const double longitude = std::atan2(rec.normal.z(), rec.normal.x());
+    const double latitude = std::asin(std::clamp(rec.normal.y(), -1.0, 1.0));
+
+    rec.u = 0.5 + longitude / (2.0 * pi);
+    rec.v = 0.5 + latitude / pi;
+
     return true;
 }
 

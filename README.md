@@ -31,6 +31,8 @@ for reading in a JSON right now we have another main that can be run
  To run any of this with OpenMp we can use 
  ```
  OMP_NUM_THREADS=(Number of cores) ./buildOpenMP/raytracer > something
+
+ renderPreview
  ```
  my computer has 8 cores I choose to use for this render
 
@@ -45,6 +47,8 @@ for reading in a JSON right now we have another main that can be run
 
  For OpenGL we we that that in file /OpenGL/glfwExample 
  so to run this we can be in buildVCPkg and run
+ OpenGL_Shaders must be moved to your buildVCPkg
+ 
  ```
  ./OpenGL
  /glfwExample 

@@ -1,6 +1,16 @@
 #include "renderlib.h"
 #include <chrono>
 
+#include <GL/glew.h>
+#include <GLFW/glfw3.h>
+
+#include "../OpenGL/GLWindow.h"
+#include "renderPreview.h"
+
+#include <atomic>
+#include <thread>
+#include <vector>
+
 
 int main(int argc, char* argv[]) {
 

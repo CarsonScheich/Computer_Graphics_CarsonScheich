@@ -57,6 +57,8 @@ Shader_Light/Point_light.h
 Shader_Light/Shader.h 
 Shader_Light/Normal.h 
 Shader_Light/Normal.cpp
+Shader_Light/ImageTexture.h
+Shader_Light/GlowShader.h
 )
 
 target_include_directories(Shader_Light PUBLIC 
@@ -73,3 +75,5 @@ Cameras/PerspectiveCamera.cpp
 target_include_directories(Cameras PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     )
+
+

@@ -23,6 +23,8 @@
 #include "Shader_Light/Point_Light.h"
 #include "Shader_Light/Shader.h"
 #include "Shader_Light/Normal.h"
+#include "Shader_Light/ImageTexture.h"
+#include "Shader_Light/AtlasMaterial.h"
 
 #include "Cameras/camera.h"
 #include "Cameras/PerspectiveCamera.h"

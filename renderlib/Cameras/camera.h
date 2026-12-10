@@ -36,7 +36,7 @@ class Camera{
 
         vec3 center = point3(0,0,0);
 
-        auto focal_length = 1.0;
+        auto focal_length = .5;
         auto theta = 0; //= degrees_to_radians(vfov);
         auto h= std::tan(theta/2);
         auto viewport_height = 2* h * focal_length;

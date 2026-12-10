@@ -92,7 +92,7 @@ add_subdirectory(src)
 add_subdirectory(renderlib)
 
 # Give renderlib access to png++ and libpng
-target_include_directories(renderlib PUBLIC
+target_include_directories(renderlib SYSTEM PUBLIC
     /opt/homebrew/Cellar/png++/0.2.10/include
 )
 
@@ -106,6 +106,17 @@ add_executable(raytracer
 )
 add_executable(jsonTest 
     renderlib/mainJSON.cc)
+
+add_executable(renderPreview 
+    renderlib/preview.cc)
+
+add_executable(CastleRay 
+    renderlib/CastleRay.cpp)
+
+add_executable(ObservatoryRay 
+    renderlib/ObservatoryRay.cpp)
+
+
 
 add_executable(OpenGLComp
     renderlib/OpenGL_comp.cc
@@ -126,6 +137,20 @@ target_link_libraries(OpenGLComp PRIVATE
     renderlib
     Shapes
     Shader_Light
+    Cameras
+)
+
+target_link_libraries(CastleRay PRIVATE 
+    renderlib 
+    Shapes 
+    Shader_Light 
+    Cameras
+)
+
+target_link_libraries(ObservatoryRay PRIVATE 
+    renderlib 
+    Shapes 
+    Shader_Light 
     Cameras
 )
 
@@ -159,7 +184,24 @@ add_subdirectory(examples)
 #
 add_subdirectory(OpenGL)
 # add_subdirectory(Vulkan)
+find_package(Threads REQUIRED)
+target_sources(renderPreview PRIVATE renderlib/renderPreview.cpp)
 
+target_link_libraries(renderPreview PRIVATE
+    renderlib
+    Shapes
+    Shader_Light
+    Cameras
+    opengl_common
+    Threads::Threads
+)
+
+target_sources(ObservatoryRay PRIVATE renderlib/renderPreview.cpp)
+target_link_libraries(ObservatoryRay PRIVATE
+    OpenMP::OpenMP_CXX
+    opengl_common
+    Threads::Threads
+)
 
 
 # This is for JSON files

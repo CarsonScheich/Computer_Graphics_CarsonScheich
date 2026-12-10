@@ -30,6 +30,12 @@ class Perspective : public Camera {
 
     point3 getposition();
 
+
+    void setDepthOfField(double distance, double fStop) {
+        focusDistance = distance;
+        fNumber = fStop;
+    }
+
     private:
     point3 origin;
 
@@ -42,6 +48,8 @@ class Perspective : public Camera {
     int imageHeight;
 
     double focalLength;
+    double focusDistance = 1.0;
+    double fNumber = 0.0; 
 };
 
 #endif

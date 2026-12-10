@@ -20,6 +20,9 @@ struct HitRecord {
     std::shared_ptr<Shader> shader;
     bool front_face;
 
+    double u = 0.0;
+    double v = 0.0;
+
 };
 
 using std::make_shared;

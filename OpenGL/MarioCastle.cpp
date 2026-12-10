@@ -57,13 +57,13 @@ int main(int argc, char** argv)
 
         Texture2D atlas(argc > 1 ? argv[1] : "castle_atlas.png");
 
-        
-        constexpr Tile wall{4, 4, 34, 67};
+        //{left, top, right, bottom}
+        constexpr Tile wall{4, 72, 66, 135};
         constexpr Tile floor{3, 138, 35, 170};
         constexpr Tile ceiling{72, 172, 102, 203};
         constexpr Tile door{89, 275, 120, 335};
-        constexpr Tile leftFrame{4, 208, 65, 270};
-        constexpr Tile rightFrame{70, 208, 131, 270};
+        constexpr Tile leftFrame{4, 206, 65, 270};
+        constexpr Tile rightFrame{139, 138, 204, 203};
 
         constexpr float halfWidth = 6.0f;
         constexpr float halfLength = 8.0f;

@@ -100,6 +100,7 @@ target_link_libraries(renderlib PUBLIC
     PNG::PNG
 )
 
+
 # Create the raytracer executable
 add_executable(raytracer
     renderlib/main.cc
@@ -116,7 +117,8 @@ add_executable(CastleRay
 add_executable(ObservatoryRay 
     renderlib/ObservatoryRay.cpp)
 
-
+add_executable(TriangleChallenge 
+    renderlib/Triangle_challenge.cc)
 
 add_executable(OpenGLComp
     renderlib/OpenGL_comp.cc
@@ -152,6 +154,14 @@ target_link_libraries(ObservatoryRay PRIVATE
     Shapes 
     Shader_Light 
     Cameras
+)
+
+target_link_libraries(TriangleChallenge PRIVATE
+    renderlib
+    Shapes
+    Shader_Light
+    Cameras
+    OpenMP::OpenMP_CXX
 )
 
 find_package(nlohmann_json CONFIG REQUIRED)

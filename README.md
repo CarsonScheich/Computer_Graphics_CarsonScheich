@@ -34,6 +34,7 @@ for reading in a JSON right now we have another main that can be run
 
  renderPreview
 ./buildVCPkg/ObservatoryRay
+./TriangleChallenge
 
 OMP_NUM_THREADS=8 ./buildVCPkg/ObservatoryRay
  ```

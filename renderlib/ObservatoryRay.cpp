@@ -113,7 +113,7 @@ int main(int argc, char** argv) {
         };
 
         render(1.4, "Expos_-1_f1_4");
-       // render(8.0, "observatory_f8");
+        render(8.0, "observatory_f8");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

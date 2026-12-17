@@ -33,8 +33,15 @@ for reading in a JSON right now we have another main that can be run
  OMP_NUM_THREADS=(Number of cores) ./buildOpenMP/raytracer > something
 
  renderPreview
+./buildVCPkg/ObservatoryRay
+
+OMP_NUM_THREADS=8 ./buildVCPkg/ObservatoryRay
  ```
- my computer has 8 cores I choose to use for this render
+my computer has 8 cores I choose to use for this render
+
+On this ObservatoryRay render there is a camera, this hiolds FE depth and Exposure, These can both be changes,
+The render settings right now really how what these can do to the photo, fun to play around with them.
+
 
  BVH can be used for by doing. scene.buildBVH();
  Commenting this out will still allow the program to run
@@ -57,7 +64,7 @@ for reading in a JSON right now we have another main that can be run
  /MarioCastle
  ```
  Then when this opens, you can press:
-P key to go inbetween blinnphong and lambertian
+ P key to go inbetween blinnphong and lambertian
  A and D move the object left or right
  W and S move the camers forward or backward
 

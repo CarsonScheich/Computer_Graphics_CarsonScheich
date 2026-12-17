@@ -15,7 +15,8 @@ class Perspective : public Camera {
         double imagePHeight,
         int imageW,
         int imageH,
-        double focal
+        double focal,
+        double exposure = 0.0
     ){
         origin = orig;
         viewDirection = viewDirec;
@@ -24,6 +25,7 @@ class Perspective : public Camera {
         imageWidth = imageW;
         imageHeight = imageH;
         focalLength = focal;
+        exposureStops = exposure;
     };
 
     ray generateRay(double i, double j) override;
@@ -34,6 +36,10 @@ class Perspective : public Camera {
     void setDepthOfField(double distance, double fStop) {
         focusDistance = distance;
         fNumber = fStop;
+    }
+
+    double getExposureMultiplier() const {
+        return std::exp2(exposureStops);
     }
 
     private:
@@ -48,6 +54,7 @@ class Perspective : public Camera {
     int imageHeight;
 
     double focalLength;
+    double exposureStops = 0.0;
     double focusDistance = 1.0;
     double fNumber = 0.0; 
 };

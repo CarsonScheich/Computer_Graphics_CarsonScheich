@@ -1,6 +1,7 @@
 #include "renderlib.h"
 #include "Shader_Light/AtlasMaterial.h"
 #include "Shader_Light/GlowShader.h"
+#include "Shader_Light/TexturedBlinnPhong.h"
 #include "renderPreview.h"
 
 #include <cmath>
@@ -20,17 +21,25 @@ int main(int argc, char** argv) {
         const ImageTexture earthTexture(
             argc > 1 ? argv[1] : "earth_daymap_2k.png"
         );
+        const ImageTexture earthSpecular(
+            argc > 2 ? argv[2] : "earth_specular_map_2k.png"
+        );
 
         Perspective camera(
             point3(0, 1.7, 3), vec3(0, -0.12, -1),
-            1.6, 1.2, width, height, 1.0
+            1.6, 1.2, width, height, 1.0, -1.0
         );
         Framebuffer fb(height, width);
         Scene scene;
 
         auto matte = std::make_shared<Lambertian>();
         auto glow = std::make_shared<GlowShader>();
-        auto earth = std::make_shared<AtlasMaterial>(earthTexture, earthTile);
+        auto earth = std::make_shared<TexturedBlinnPhong>(
+            earthTexture, 
+            earthSpecular, 
+            earthTile, 
+            camera.getposition()
+        );
 
         scene.addLight(std::make_shared<Light>(
             point3(-3, 5, 2), color(0.9, 0.84, 0.72)
@@ -84,7 +93,7 @@ int main(int argc, char** argv) {
             point3(1.25, 1.35, 0.65), 0.075, color(1.0, 0.7, 0.24), glow
         ));
 
-        const auto render = [&](double fNumber, const char* outputName) {
+        const auto render = [&](double fNumber, const char* outputName){
             camera.setDepthOfField(focusDistance, fNumber);
             std::cout << "Rendering f/" << fNumber << std::endl;
 
@@ -95,16 +104,16 @@ int main(int argc, char** argv) {
                 const ray r = camera.generateRay(x, y);
                 total += scene.ray_color(r, 1);
             }
-
-            return total * (1.0 / samplesPerPixel);
+            return total * (camera.getExposureMultiplier() / samplesPerPixel);
+            // this is the old function return total * (1.0 / samplesPerPixel);
         });
 
             fb.exportAsPNG(outputName);
             std::cout << "Saved " << outputName << ".png\n";
         };
 
-        render(1.4, "observatory_f1_4");
-        render(8.0, "observatory_f8");
+        render(1.4, "Expos_-1_f1_4");
+       // render(8.0, "observatory_f8");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
